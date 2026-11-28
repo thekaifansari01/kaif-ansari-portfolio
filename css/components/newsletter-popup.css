@@ -1,7 +1,9 @@
 .nb-popup-overlay {
   position: fixed;
   inset: 0;
-  z-index: 100000;
+  /* Must stay ABOVE the custom cursor layer (.cursor-dot/.cursor-ring = 99999)
+     so the native/pointer cursor and custom cursor remain visible over the popup on desktop */
+  z-index: 100002;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -11,12 +13,14 @@
   -webkit-backdrop-filter: blur(4px);
   opacity: 0;
   visibility: hidden;
+  pointer-events: none;
   transition: opacity 0.35s var(--ease-out), visibility 0.35s var(--ease-out);
 }
 
 .nb-popup-overlay.is-open {
   opacity: 1;
   visibility: visible;
+  pointer-events: auto;
 }
 
 .nb-popup {

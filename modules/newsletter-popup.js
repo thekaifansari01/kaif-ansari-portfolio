@@ -68,9 +68,13 @@
     resetToForm();
     popup.classList.add('is-open');
     popup.setAttribute('aria-hidden', 'false');
+    // Keep the native cursor visible over the popup on desktop (custom cursor layer sits below)
+    document.body.classList.add('cursor-popup-open');
+    lockScroll();
     markShown();
     setTimeout(function () {
       if (emailInput) emailInput.focus();
+      syncCustomCursorVisibility();
     }, 400);
   }
 
@@ -79,6 +83,40 @@
     isOpen = false;
     popup.classList.remove('is-open');
     popup.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('cursor-popup-open');
+    unlockScroll();
+    // Return focus to a sensible element instead of leaving it on the page body
+    try { if (lastFocused && lastFocused.focus) lastFocused.focus(); } catch (e) {}
+    syncCustomCursorVisibility();
+  }
+
+  // If the custom cursor was hidden while the pointer sat inside the popup
+  // (mouseleave fired), re-show it now that the overlay is gone and the pointer
+  // is back over the page.
+  function syncCustomCursorVisibility() {
+    var dot = document.querySelector('.cursor-dot');
+    var ring = document.querySelector('.cursor-ring');
+    if (!dot || !ring) return;
+    if (isOpen) return;
+    dot.classList.add('is-visible');
+    ring.classList.add('is-visible');
+  }
+
+  var lastFocused = null;
+  function rememberFocus() {
+    try {
+      var el = document.activeElement;
+      if (el && el !== document.body && el !== emailInput) lastFocused = el;
+    } catch (e) {}
+  }
+
+  function lockScroll() {
+    rememberFocus();
+    document.documentElement.classList.add('nb-lock');
+  }
+
+  function unlockScroll() {
+    document.documentElement.classList.remove('nb-lock');
   }
 
   closeBtn.addEventListener('click', closePopup);
@@ -89,6 +127,26 @@
 
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && isOpen) closePopup();
+
+    // Simple focus trap while the popup is open (README claims "focus traps in modals")
+    if (e.key === 'Tab' && isOpen) {
+      var focusables = popup.querySelectorAll(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+      var visible = Array.prototype.filter.call(focusables, function (el) {
+        return el.offsetParent !== null && !el.disabled;
+      });
+      if (!visible.length) return;
+      var first = visible[0];
+      var last = visible[visible.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
   });
 
   var delayTimer = setTimeout(openPopup, 15000);
@@ -102,8 +160,11 @@
     }, 300);
   }
 
-  if (!window.matchMedia('(hover: none)').matches) {
-    document.addEventListener('mouseleave', onMouseLeave);
+  // Use pointer: fine (desktop-class devices) instead of negating hover:none.
+  // On Windows touch-capable laptops/devices that report (hover: none), the old
+  // condition disabled exit-intent entirely — this fires it on any precise pointer.
+  if (window.matchMedia('(pointer: fine)').matches) {
+    document.documentElement.addEventListener('mouseleave', onMouseLeave);
   }
 
   var lastY = window.scrollY;
