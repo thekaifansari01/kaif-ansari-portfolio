@@ -44,6 +44,11 @@ body::before {
 
 [data-theme="dark"] body::before { opacity: 0.35; }
 
+/* Newsletter popup open: hide the grain overlay so it doesn't texture the modal,
+   and prevent background scroll behind the dialog */
+html.nb-lock body::before { display: none; }
+html.nb-lock { overflow: hidden; }
+
 h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
     font-weight: var(--fw-bold);
@@ -283,7 +288,29 @@ button, input, textarea, select {
     }
 }
 
-body.has-custom-cursor,
-body.has-custom-cursor * {
+/* Hide the native cursor only when the custom cursor layer is actually on top.
+   (The newsletter popup overlay sits above the cursor layer via z-index, so the
+   native cursor must stay visible there — otherwise it "disappears" over the popup.) */
+body.has-custom-cursor:not(.cursor-popup-open),
+body.has-custom-cursor:not(.cursor-popup-open) * {
     cursor: none !important;
+}
+
+/* Explicit safety net: always show a real cursor inside the newsletter popup */
+.nb-popup-overlay.is-open,
+.nb-popup-overlay.is-open .nb-popup,
+.nb-popup-overlay.is-open input,
+.nb-popup-overlay.is-open button,
+.nb-popup-overlay.is-open label,
+.nb-popup-overlay.is-open a {
+    cursor: auto;
+}
+
+.nb-popup-overlay.is-open input[type="email"] {
+    cursor: text;
+}
+
+.nb-popup-overlay.is-open button,
+.nb-popup-overlay.is-open .nb-popup-close {
+    cursor: pointer;
 }
