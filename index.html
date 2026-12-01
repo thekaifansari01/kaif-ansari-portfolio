@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <script>
-(function(){try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){t='dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();
+(function(){try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){t='dark';}document.documentElement.setAttribute('data-theme',t);if(sessionStorage.getItem('pl-shown')==='1'||window.matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('pl-skip');}}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();
 </script>
 
 <title>Kaif Ansari — AI Engineer Building LLM Agents, Voice AI &amp; RAG Systems</title>
@@ -161,45 +161,103 @@
 <body>
 
 <div class="preloader" id="preloader" aria-hidden="true">
+  <div class="pl-hud pl-hud-top">
+    <span class="pl-hud-tag"><span class="pl-live-dot"></span>AGENT_RUNTIME // 2027</span>
+    <span class="pl-hud-pct" id="pl-pct">000%</span>
+  </div>
+
   <div class="preloader-stage" id="pl-stage">
-    <svg viewBox="-40 -80 480 520" preserveAspectRatio="xMidYMid meet">
-      <defs>
-        <pattern id="pl-grid-pattern" width="32" height="32" patternUnits="userSpaceOnUse">
-          <path d="M32 0 H0 V32" fill="none" stroke="var(--accent-symbol)" stroke-opacity="0.07" stroke-width="0.4"/>
-        </pattern>
-        <radialGradient id="pl-ambient-glow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="var(--accent-symbol)" stop-opacity="0.12"/>
-          <stop offset="100%" stop-color="var(--accent-symbol)" stop-opacity="0"/>
-        </radialGradient>
-      </defs>
+    <span class="pl-bracket tl"></span>
+    <span class="pl-bracket tr"></span>
+    <span class="pl-bracket bl"></span>
+    <span class="pl-bracket br"></span>
 
-      <rect class="pl-grid-bg" id="pl-grid" x="-40" y="-80" width="480" height="520" fill="url(#pl-grid-pattern)"/>
-      <circle class="pl-ambient" id="pl-ambient" cx="200" cy="200" r="220" fill="url(#pl-ambient-glow)"/>
+    <div class="pl-header">
+      <div class="pl-header-left">
+        <div class="pl-dots"><span></span><span></span><span></span></div>
+        <span class="pl-cmd">exec://agent-loop</span>
+      </div>
+      <span class="pl-status" id="pl-status">INIT</span>
+    </div>
 
-      <path class="pl-edge" id="pl-e-loop" d="M320,200 Q200,-40 80,200"/>
-      <path class="pl-edge" id="pl-e01" d="M80,200 L160,200"/>
-      <path class="pl-edge" id="pl-e12" d="M160,200 L240,220"/>
-      <path class="pl-edge" id="pl-e23" d="M240,220 L320,200"/>
-      <path class="pl-edge pl-reroute" id="pl-e23-new" d="M240,220 C270,150 290,180 320,200"/>
+    <div class="pl-graph">
+      <svg viewBox="0 0 440 185" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <pattern id="pl-grid-pattern" width="22" height="22" patternUnits="userSpaceOnUse">
+            <path d="M22 0 H0 V22" fill="none" stroke="var(--accent-symbol, #ff5c00)" stroke-opacity="0.08" stroke-width="0.6"/>
+          </pattern>
+        </defs>
 
-      <circle class="pl-ring" id="pl-ring0" cx="80"  cy="200" r="5.5"/>
-      <circle class="pl-ring" id="pl-ring1" cx="160" cy="200" r="5.5"/>
-      <circle class="pl-ring" id="pl-ring2" cx="240" cy="220" r="5.5"/>
-      <circle class="pl-ring" id="pl-ring3" cx="320" cy="200" r="5.5"/>
+        <rect class="pl-grid-bg" id="pl-grid" x="0" y="0" width="440" height="185" fill="url(#pl-grid-pattern)"/>
 
-      <circle class="pl-node" id="pl-n0" cx="80"  cy="200" r="5.5"/>
-      <circle class="pl-node" id="pl-n1" cx="160" cy="200" r="5.5"/>
-      <circle class="pl-node" id="pl-n2" cx="240" cy="220" r="5.5"/>
-      <circle class="pl-node" id="pl-n3" cx="320" cy="200" r="5.5"/>
+        <path class="pl-edge" id="pl-e-loop" d="M380,118 C365,16 75,16 60,118"/>
+        <path class="pl-edge" id="pl-e01" d="M60,118 L162,118"/>
+        <path class="pl-edge" id="pl-e12" d="M162,118 L265,134"/>
+        <path class="pl-edge" id="pl-e23" d="M265,134 L380,118"/>
+        <path class="pl-edge pl-reroute" id="pl-e23-new" d="M265,134 C295,66 340,76 380,118"/>
 
-      <circle class="pl-signal pl-trail-3" id="pl-signal-3" cx="0" cy="0" r="2"/>
-      <circle class="pl-signal pl-trail-2" id="pl-signal-2" cx="0" cy="0" r="3"/>
-      <circle class="pl-signal" id="pl-signal" cx="0" cy="0" r="4.5"/>
+        <g class="pl-fault-mark" id="pl-fault-mark" transform="translate(322 126)">
+          <line x1="-5" y1="-5" x2="5" y2="5"/>
+          <line x1="5" y1="-5" x2="-5" y2="5"/>
+        </g>
+        <text class="pl-reroute-tag" id="pl-reroute-tag" x="322" y="108">REROUTE</text>
 
-      <text class="pl-brand" id="pl-brand" x="200" y="150">
-        <tspan class="pl-tilde" id="pl-tilde"></tspan><tspan id="pl-name"></tspan>
-      </text>
-    </svg>
+        <rect class="pl-ring" id="pl-ring0" x="53" y="111" width="14" height="14"/>
+        <rect class="pl-ring" id="pl-ring1" x="155" y="111" width="14" height="14"/>
+        <rect class="pl-ring" id="pl-ring2" x="258" y="127" width="14" height="14"/>
+        <rect class="pl-ring" id="pl-ring3" x="373" y="111" width="14" height="14"/>
+
+        <rect class="pl-node" id="pl-n0" x="53" y="111" width="14" height="14"/>
+        <rect class="pl-node" id="pl-n1" x="155" y="111" width="14" height="14"/>
+        <rect class="pl-node" id="pl-n2" x="258" y="127" width="14" height="14"/>
+        <rect class="pl-node" id="pl-n3" x="373" y="111" width="14" height="14"/>
+
+        <text class="pl-label" id="pl-lbl0" x="60" y="150">INPUT</text>
+        <text class="pl-label" id="pl-lbl1" x="162" y="150">PLAN</text>
+        <text class="pl-label" id="pl-lbl2" x="265" y="166">TOOL</text>
+        <text class="pl-label" id="pl-lbl3" x="380" y="150">SHIP</text>
+
+        <g class="pl-signal pl-trail-3" id="pl-signal-3" transform="translate(60 118)">
+          <rect x="-2.5" y="-2.5" width="5" height="5"/>
+        </g>
+        <g class="pl-signal pl-trail-2" id="pl-signal-2" transform="translate(60 118)">
+          <rect x="-3.5" y="-3.5" width="7" height="7"/>
+        </g>
+        <g class="pl-signal" id="pl-signal" transform="translate(60 118)">
+          <rect x="-4.5" y="-4.5" width="9" height="9"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="pl-brand-row">
+      <div class="pl-brand" id="pl-brand">
+        <span class="pl-tilde" id="pl-tilde"></span><span class="pl-name" id="pl-name"></span><span class="pl-cursor" id="pl-cursor">_</span>
+      </div>
+      <div class="pl-meter">
+        <div class="pl-bar-track"><span class="pl-bar-fill" id="pl-bar-fill"></span></div>
+        <span class="pl-latency" id="pl-latency">00ms</span>
+      </div>
+    </div>
+
+    <div class="pl-trace">
+      <div class="pl-log" id="pl-log-1">
+        <span class="pl-log-msg"><span class="pl-arrow">&gt;</span> init_runtime("kaif.ansari")</span>
+        <span class="pl-tag is-ok">OK</span>
+      </div>
+      <div class="pl-log" id="pl-log-2">
+        <span class="pl-log-msg"><span class="pl-arrow">&gt;</span> tool_call(jarvis, kairos)</span>
+        <span class="pl-tag is-fault" id="pl-tag-2">REROUTE</span>
+      </div>
+      <div class="pl-log" id="pl-log-3">
+        <span class="pl-log-msg"><span class="pl-arrow">&gt;</span> verify_loop · autonomous</span>
+        <span class="pl-tag is-ok">SHIP</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="pl-hud pl-hud-bottom">
+    <span class="pl-hud-stack">JARVIS · KAIROS · NEXUS</span>
+    <button type="button" class="pl-skip" id="pl-skip">[ CLICK / ESC TO SKIP ]</button>
   </div>
 </div>
 
